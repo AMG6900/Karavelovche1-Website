@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Stack, useLocalSearchParams, router } from 'expo-router';
 import { Text, View } from 'react-native';
 import { Badge } from '../../components/ui/badge';
@@ -5,28 +6,48 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Progress } from '../../components/ui/progress';
 import { Page } from '../../components/page';
-import { MISSIONS, PROJECTS, PROJECT_STATUS_LABEL } from '../../lib/data';
-import { formatBgn, formatDate, percent } from '../../lib/format';
+import { apiGet } from '../../lib/api';
+import { PROJECT_STATUS_LABEL, type ProjectDetail } from '../../lib/data';
+import { formatDate, formatEur, percent } from '../../lib/format';
 import { useApp } from '../../lib/store';
 
 export default function ProjectDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { joinedMissions } = useApp();
-  const project = PROJECTS.find((p) => p.id === id);
+  const { token } = useApp();
+  const [detail, setDetail] = useState<ProjectDetail | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  if (!project) {
+  useEffect(() => {
+    setDetail(null);
+    setError(null);
+    apiGet<ProjectDetail>(`/api/projects/${id}`, token)
+      .then(setDetail)
+      .catch((e: Error) => setError(e.message));
+  }, [id, token]);
+
+  if (error) {
     return (
       <Page>
         <Card>
-          <Text className="text-base text-ink">Проектът не е намерен.</Text>
+          <Text className="text-base text-ink">{error}</Text>
         </Card>
       </Page>
     );
   }
 
+  if (!detail) {
+    return (
+      <Page>
+        <Card>
+          <Text className="text-base text-muted">Зареждане…</Text>
+        </Card>
+      </Page>
+    );
+  }
+
+  const { project, missions, transport } = detail;
   const pct = percent(project.funded, project.cost);
-  const missions = MISSIONS.filter((m) => project.missionIds.includes(m.id));
-  const joinedCount = missions.filter((m) => joinedMissions.includes(m.id)).length;
+  const joinedCount = missions.filter((m) => m.joined).length;
 
   return (
     <>
@@ -45,8 +66,8 @@ export default function ProjectDetailScreen() {
           <Text className="text-base font-semibold text-ink">Финансиране</Text>
           <Progress value={pct} accessibilityLabel={`Финансиране ${pct}%`} />
           <View className="flex-row justify-between">
-            <Text className="text-sm text-muted">Събрани {formatBgn(project.funded)}</Text>
-            <Text className="text-sm text-muted">Цена {formatBgn(project.cost)}</Text>
+            <Text className="text-sm text-muted">Събрани {formatEur(project.funded)}</Text>
+            <Text className="text-sm text-muted">Цена {formatEur(project.cost)}</Text>
           </View>
           <View className="mt-1 flex-row gap-3 border-t border-border pt-3">
             <View className="flex-1">
@@ -62,11 +83,15 @@ export default function ProjectDetailScreen() {
 
         <Card className="gap-2">
           <Text className="text-base font-semibold text-ink">Достъп с транспорт</Text>
-          {project.transport.map((line) => (
-            <Text key={line} className="text-base text-muted">
-              • {line}
-            </Text>
-          ))}
+          {transport.length === 0 ? (
+            <Text className="text-base text-muted">Няма спирки в радиус 500 м.</Text>
+          ) : (
+            transport.map((stop) => (
+              <Text key={stop.id} className="text-base text-muted">
+                • {stop.name} · {stop.distanceM} м
+              </Text>
+            ))
+          )}
         </Card>
 
         <Card className="gap-3">

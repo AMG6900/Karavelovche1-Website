@@ -1,6 +1,7 @@
-export function formatBgn(value: number) {
-  return `${value.toLocaleString('bg-BG')} лв.`;
+export function formatEur(value: number) {
+  return `${value.toLocaleString('bg-BG')} €`;
 }
+
 
 export function percent(part: number, total: number) {
   if (total <= 0) return 0;

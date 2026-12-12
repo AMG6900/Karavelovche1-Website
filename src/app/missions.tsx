@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
@@ -6,7 +6,8 @@ import { Card } from '../components/ui/card';
 import { Chip } from '../components/chip';
 import { Page } from '../components/page';
 import { ScreenHeader } from '../components/screen-header';
-import { MISSIONS, WHEN_LABEL, type Mission } from '../lib/data';
+import { apiGet } from '../lib/api';
+import { WHEN_LABEL, formatDuration, type Mission } from '../lib/data';
 import { useApp } from '../lib/store';
 
 type WhenFilter = Mission['when'] | 'any';
@@ -26,11 +27,33 @@ const ACCESS_OPTIONS: { value: AccessFilter; label: string }[] = [
 ];
 
 export default function MissionsScreen() {
-  const { joinedMissions, toggleMission } = useApp();
+  const { token, joinedMissions, toggleMission } = useApp();
   const [when, setWhen] = useState<WhenFilter>('any');
   const [access, setAccess] = useState<AccessFilter>('any');
+  const [missions, setMissions] = useState<Mission[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const visible = MISSIONS.filter(
+  const load = () =>
+    apiGet<{ missions: Mission[] }>('/api/missions', token)
+      .then((r) => setMissions(r.missions))
+      .catch((e: Error) => setError(e.message));
+
+  // Записването променя заетите места, затова списъкът се презарежда след всяка промяна.
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, joinedMissions.length]);
+
+  const onToggle = async (id: number) => {
+    setError(null);
+    try {
+      await toggleMission(id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Грешка при записването.');
+    }
+  };
+
+  const visible = (missions ?? []).filter(
     (m) => (when === 'any' || m.when === when) && (access === 'any' || m.access === access),
   );
 
@@ -59,9 +82,21 @@ export default function MissionsScreen() {
         </View>
       </View>
 
+      {error ? (
+        <Card>
+          <Text className="text-base text-brand-ink">{error}</Text>
+        </Card>
+      ) : null}
+
+      {missions !== null && visible.length === 0 ? (
+        <Card>
+          <Text className="text-base text-brand-slate">Няма мисии по избраните филтри.</Text>
+        </Card>
+      ) : null}
+
       {visible.map((mission) => {
         const joined = joinedMissions.includes(mission.id);
-        const free = mission.spots - mission.taken - (joined ? 1 : 0);
+        const free = mission.spots - mission.taken;
         const full = free <= 0 && !joined;
 
         return (
@@ -71,7 +106,7 @@ export default function MissionsScreen() {
 
             <View className="flex-row flex-wrap gap-2">
               <Badge label={WHEN_LABEL[mission.when]} />
-              <Badge label={mission.duration} />
+              <Badge label={formatDuration(mission.durationMin)} />
               <Badge label={mission.access === 'walk' ? 'Пеша' : 'Градски транспорт'} />
               {mission.skills.map((s) => (
                 <Badge key={s} label={s} tone="primary" />
@@ -86,7 +121,7 @@ export default function MissionsScreen() {
                 title={joined ? 'Отпиши се' : 'Запиши се'}
                 variant={joined ? 'outline' : 'default'}
                 disabled={full}
-                onPress={() => toggleMission(mission.id)}
+                onPress={() => void onToggle(mission.id)}
                 className="px-5"
               />
             </View>

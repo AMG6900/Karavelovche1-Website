@@ -1,16 +1,18 @@
 // Клиент към транспортния API на „е-Град“ (server/transit.js). Данните са от livetransport.eu.
 import { API_URL } from './api';
 
-export type TransportType = 'bus' | 'tram' | 'trolley' | 'metro' | 'train' | 'ferry' | 'aerial' | 'funicular' | 'night';
+export type TransportType = 'bus' | 'tram' | 'trolley' | 'metro' | 'train' | 'ferry' | 'aerial' | 'funicular' | 'night' | 'other';
 
 // center е [ширина, дължина] от източника; може да липсва.
-export type City = { id: string; name: string; center: [number, number] | null };
+// neighborhoods е броят квартали; при регистрация се показват само градовете с квартали.
+export type City = { id: string; name: string; center: [number, number] | null; neighborhoods: number };
 
 export type Line = { id: string; name: string; longName: string; agency: string; type: TransportType; color: string };
 
 export type Stop = { id: string; name: string; code: string | null; lat: number; lng: number; types: TransportType[]; routeIds: string[] };
 
-export type Network = { city: string; routes: Line[]; stops: Stop[]; types: TransportType[] };
+export type Network = { city: string; routes: Line[]; stops: Stop[]; types: TransportType[];
+  catalogUpdatedAt?: number | null; catalogStatus?: 'fresh' | 'cached'; source?: string };
 
 export type Departure = {
   tripId: string;
@@ -19,12 +21,14 @@ export type Departure = {
   color: string;
   destination: string;
   scheduled: number;
-  delayMs: number;
+  delayMs: number | null;
   actual: number;
   onTrip: boolean;
   cancelled: boolean;
   vehicle: string | null;
   occupancy: string | null;
+  platform?: string | null;
+  lineId?: string | null;
 };
 
 export type Vehicle = {
@@ -42,12 +46,15 @@ export type Vehicle = {
   bearing: number | null;
   speed: number | null;
   updatedAt: number | null;
+  stale?: boolean;
 };
 
 export type VehicleFeed = {
-  status: 'connecting' | 'live' | 'no-data' | 'reconnecting' | 'error';
+  status: 'connecting' | 'live' | 'no-data' | 'reconnecting' | 'error' | 'stale' | 'unsupported';
   updatedAt: number | null;
   vehicles: Vehicle[];
+  receivedAt?: number | null;
+  ageMs?: number | null;
 };
 
 export const TYPE_LABEL: Record<TransportType, string> = {
@@ -60,13 +67,15 @@ export const TYPE_LABEL: Record<TransportType, string> = {
   aerial: 'Въжена линия',
   funicular: 'Фуникльор',
   night: 'Нощен',
+  other: 'Друг вид',
 };
 
-async function get<T>(path: string): Promise<T> {
+async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`);
-  } catch {
+    response = await fetch(`${API_URL}${path}`, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
     throw new Error('Няма връзка със сървъра.');
   }
   const data = (await response.json().catch(() => ({}))) as T & { error?: string };
@@ -74,20 +83,20 @@ async function get<T>(path: string): Promise<T> {
   return data;
 }
 
-export async function fetchCities(): Promise<City[]> {
-  return (await get<{ cities: City[] }>('/api/transit/cities')).cities;
+export async function fetchCities(signal?: AbortSignal): Promise<City[]> {
+  return (await get<{ cities: City[] }>('/api/transit/cities', signal)).cities;
 }
 
-export function fetchNetwork(city: string) {
-  return get<Network>(`/api/transit/${city}/network`);
+export function fetchNetwork(city: string, signal?: AbortSignal) {
+  return get<Network>(`/api/transit/${encodeURIComponent(city)}/network`, signal);
 }
 
-export async function fetchDepartures(city: string, stopId: string): Promise<Departure[]> {
-  return (await get<{ departures: Departure[] }>(`/api/transit/${city}/departures/${encodeURIComponent(stopId)}?limit=12`)).departures;
+export async function fetchDepartures(city: string, stopId: string, signal?: AbortSignal): Promise<Departure[]> {
+  return (await get<{ departures: Departure[] }>(`/api/transit/${encodeURIComponent(city)}/departures/${encodeURIComponent(stopId)}?limit=12`, signal)).departures;
 }
 
-export function fetchVehicles(city: string) {
-  return get<VehicleFeed>(`/api/transit/${city}/vehicles`);
+export function fetchVehicles(city: string, signal?: AbortSignal) {
+  return get<VehicleFeed>(`/api/transit/${encodeURIComponent(city)}/vehicles`, signal);
 }
 
 // Закъснението в минути (отрицателно = по-рано).
@@ -97,5 +106,5 @@ export function delayMinutes(delayMs: number | null | undefined) {
 }
 
 export function formatClock(ms: number) {
-  return new Date(ms).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit' });
+  return new Date(ms).toLocaleTimeString('bg-BG', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Sofia' });
 }
