@@ -1,17 +1,15 @@
 import { ScrollView, View, type ScrollViewProps } from 'react-native';
-import { clsx } from 'clsx';
+import { cn } from '../lib/utils';
 
-// Общ контейнер за екраните. Фонът е Neutral Light (#F8F9FA) от branding.md.
-// На компютър съдържанието е центрирано и с ограничена ширина.
-export function Page({ children, className, ...rest }: ScrollViewProps) {
+export function Page({ children, className, ...props }: ScrollViewProps) {
   return (
     <ScrollView
       className="flex-1 bg-brand-neutral"
-      contentContainerClassName="px-4 py-5"
+      contentContainerClassName="px-4 pb-20 pt-6 sm:px-7 md:pb-10 lg:px-10 lg:pt-9"
       keyboardShouldPersistTaps="handled"
-      {...rest}
+      {...props}
     >
-      <View className={clsx('w-full max-w-3xl self-center gap-4', className)}>{children}</View>
+      <View className={cn('w-full max-w-5xl self-center gap-5', className)}>{children}</View>
     </ScrollView>
   );
 }

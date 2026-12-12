@@ -1,33 +1,40 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/**/*.{js,jsx,ts,tsx}', './components/**/*.{js,jsx,ts,tsx}'],
+  content: ['./src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
-        // Бранд палитра от branding/branding.md
         brand: {
-          green: '#008A47', // Основно градско зелено — CTA, активни състояния
-          ink: '#0B0F13', // Rich Ink Black — заглавия, навигация
-          slate: '#111827', // Dark Slate — вторичен текст
-          mint: '#E6F4EA', // Soft Mint — фонове на карти, success баджове
-          neutral: '#F8F9FA', // Neutral Light — фон на страниците
-          white: '#FFFFFF', // Pure White — контейнери
-          border: '#E5E7EB', // Border & Muted
-          field: '#E9EDF1', // Фон на полетата за търсене и въвеждане
+          green: '#087443',
+          ink: '#14251E',
+          slate: '#4C6257',
+          neutral: '#FFFFFF',
+          white: '#FFFFFF',
+          border: '#E4E4E7',
+          field: '#F4F4F5',
         },
-        ink: '#0B0F13',
-        muted: '#111827',
-        surface: '#F8F9FA',
-        border: '#E5E7EB',
-        success: '#008A47',
-        warning: '#B45309',
-        primary: {
-          DEFAULT: '#008A47',
-          foreground: '#FFFFFF',
+        sidebar: {
+          DEFAULT: '#FFFFFF',
+          foreground: '#14251E',
+          accent: '#F4F4F5',
+          'accent-foreground': '#14251E',
+          border: '#E4E4E7',
+          ring: '#087443',
         },
+        background: '#FFFFFF',
+        foreground: '#14251E',
+        card: '#FFFFFF',
+        'card-foreground': '#14251E',
+        border: '#E4E4E7',
+        input: '#D4D4D8',
+        ring: '#087443',
+        primary: { DEFAULT: '#087443', foreground: '#FFFFFF' },
+        secondary: { DEFAULT: '#F4F4F5', foreground: '#205539' },
+        accent: { DEFAULT: '#F4F4F5', foreground: '#175433' },
+        muted: { DEFAULT: '#F4F4F5', foreground: '#4C6257' },
+        destructive: { DEFAULT: '#A52B31', foreground: '#FFFFFF' },
       },
     },
   },
-  plugins: [],
 };

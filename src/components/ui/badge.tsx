@@ -1,27 +1,18 @@
 import { Text, View } from 'react-native';
-import { clsx } from 'clsx';
+import { cn } from '../../lib/utils';
+import type { BadgeProps } from './types';
 
-type Tone = 'neutral' | 'primary' | 'success' | 'warning';
-
-// Баджове: градско зелено (primary), Soft Mint (успех), сиво (надпис).
-const box: Record<Tone, string> = {
-  neutral: 'bg-brand-neutral border-brand-border',
-  primary: 'bg-brand-mint border-transparent',
-  success: 'bg-brand-green border-transparent',
-  warning: 'bg-brand-mint border-transparent',
+const badges = {
+  neutral: { box: 'border-brand-border bg-white', text: 'text-brand-slate' },
+  primary: { box: 'border-transparent bg-brand-field', text: 'text-brand-green' },
+  success: { box: 'border-transparent bg-primary', text: 'text-white' },
+  warning: { box: 'border-amber-200 bg-amber-50', text: 'text-amber-800' },
 };
 
-const text: Record<Tone, string> = {
-  neutral: 'text-brand-slate',
-  primary: 'text-brand-green',
-  success: 'text-white',
-  warning: 'text-brand-green',
-};
-
-export function Badge({ label, tone = 'neutral' }: { label: string; tone?: Tone }) {
+export function Badge({ label, tone = 'neutral' }: BadgeProps) {
   return (
-    <View className={clsx('self-start rounded-full border px-2.5 py-0.5', box[tone])}>
-      <Text className={clsx('text-xs font-medium', text[tone])}>{label}</Text>
+    <View className={cn('self-start rounded-full border px-2.5 py-0.5', badges[tone].box)}>
+      <Text className={cn('text-xs font-semibold', badges[tone].text)}>{label}</Text>
     </View>
   );
 }

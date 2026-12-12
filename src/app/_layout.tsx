@@ -10,7 +10,7 @@ export default function RootLayout() {
     <AppProvider>
       <StatusBar style="dark" />
       <AppShell>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#F8F9FA' } }} />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#FFFFFF' } }} />
       </AppShell>
     </AppProvider>
   );

@@ -1,25 +1,13 @@
-import { Pressable, Text } from 'react-native';
-import { clsx } from 'clsx';
+import { Button } from './ui/button';
 
-type Props = {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-};
-
-// Филтри по branding.md: активен чип е градско зелено, неактивен — бял със сива рамка.
-export function Chip({ label, selected, onPress }: Props) {
+export function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
+    <Button
+      title={label}
+      variant={selected ? 'default' : 'outline'}
+      size="sm"
+      pressed={selected}
       onPress={onPress}
-      className={clsx(
-        'rounded-full border px-3.5 py-2',
-        selected ? 'border-brand-green bg-brand-green' : 'border-brand-border bg-white',
-      )}
-    >
-      <Text className={clsx('text-sm font-medium', selected ? 'text-white' : 'text-brand-slate')}>{label}</Text>
-    </Pressable>
+    />
   );
 }

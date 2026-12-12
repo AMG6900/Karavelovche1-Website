@@ -127,7 +127,7 @@ export default function MissionsScreen() {
             </View>
 
             {joined ? (
-              <View className="rounded-md bg-brand-mint px-3 py-2">
+              <View className="rounded-md bg-brand-field px-3 py-2">
                 <Text className="text-sm text-brand-ink">
                   Записахте се. Организаторът ще потвърди участието ви.
                 </Text>

@@ -27,7 +27,7 @@ function TabLink({ label, active, onPress }: { label: string; active: boolean; o
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      className={active ? 'border-b-2 border-brand-green pb-2' : 'pb-2'}
+      className={active ? 'border-b-2 border-brand-green py-2' : 'border-b-2 border-transparent py-2'}
     >
       <Text className={active ? 'text-base font-bold text-brand-green' : 'text-base text-brand-ink hover:text-brand-green active:text-brand-green'}>
         {label}
@@ -94,17 +94,13 @@ export default function ProjectsScreen() {
         subtitle="Всеки проект има цена, срок и видим път на финансиране"
       />
 
-      <View className="flex-row items-end justify-between border-b border-brand-border">
-        <View className="flex-row gap-6">
+      <View className="flex-row flex-wrap items-center justify-between gap-3 border-b border-brand-border pb-3">
+        <View accessibilityRole="tablist" className="flex-row gap-5">
           <TabLink label="Предложения" active={tab === 'proposals'} onPress={() => setTab('proposals')} />
           <TabLink label="Проекти" active={tab === 'projects'} onPress={() => setTab('projects')} />
         </View>
         {tab === 'proposals' && profile?.neighborhoodId && rules ? (
-          <Pressable accessibilityRole="button" onPress={() => setFormOpen(true)} className="pb-2">
-            <Text className="text-base font-semibold text-brand-ink hover:text-brand-green active:text-brand-green">
-              + Ново предложение
-            </Text>
-          </Pressable>
+          <Button title="Ново предложение" size="sm" onPress={() => setFormOpen(true)} />
         ) : null}
       </View>
 
@@ -174,20 +170,22 @@ export default function ProjectsScreen() {
         return (
           <View key={project.id} className="gap-2">
             <Link href={`/project/${project.id}`} asChild>
-              <Card className="gap-3 active:opacity-90" accessibilityRole="link">
-                <Text className="text-lg font-semibold text-brand-ink">{project.title}</Text>
-                <Text className="text-sm text-brand-slate">{project.place}</Text>
-                <Badge label={PROJECT_STATUS_LABEL[project.status]} tone={STATUS_TONE[project.status]} />
-                <View className="gap-1.5">
-                  <Progress value={pct} accessibilityLabel={`Финансиране ${pct}%`} />
-                  <View className="flex-row justify-between">
-                    <Text className="text-sm text-brand-slate">
-                      {formatEur(project.funded)} от {formatEur(project.cost)}
-                    </Text>
-                    <Text className="text-sm font-medium text-brand-ink">{pct}%</Text>
+              <Pressable accessibilityRole="link" className="rounded-xl active:opacity-90">
+                <Card className="gap-3">
+                  <Text className="text-lg font-semibold text-brand-ink">{project.title}</Text>
+                  <Text className="text-sm text-brand-slate">{project.place}</Text>
+                  <Badge label={PROJECT_STATUS_LABEL[project.status]} tone={STATUS_TONE[project.status]} />
+                  <View className="gap-1.5">
+                    <Progress value={pct} accessibilityLabel={`Финансиране ${pct}%`} />
+                    <View className="flex-row justify-between">
+                      <Text className="text-sm text-brand-slate">
+                        {formatEur(project.funded)} от {formatEur(project.cost)}
+                      </Text>
+                      <Text className="text-sm font-medium text-brand-ink">{pct}%</Text>
+                    </View>
                   </View>
-                </View>
-              </Card>
+                </Card>
+              </Pressable>
             </Link>
             {project.status === 'voting' ? (
               <View className="flex-row items-center justify-between gap-2">

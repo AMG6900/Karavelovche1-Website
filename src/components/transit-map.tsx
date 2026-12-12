@@ -38,7 +38,7 @@ export function TransitMap({ stops, vehicles, selectedStopId, onSelectStop, onSe
             key={`s-${s.id}`}
             accessibilityRole="button"
             onPress={() => onSelectStop(s.id)}
-            className={selectedStopId === s.id ? 'rounded-full bg-brand-mint px-4 py-2' : 'rounded-full px-4 py-2'}
+            className={selectedStopId === s.id ? 'rounded-full bg-brand-field px-4 py-2' : 'rounded-full px-4 py-2'}
           >
             <Text className="text-sm text-brand-ink">{s.name}</Text>
           </Pressable>

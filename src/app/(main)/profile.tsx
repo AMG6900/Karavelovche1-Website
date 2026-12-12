@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { clsx } from 'clsx';
 import { Button } from '../../components/ui/button';
@@ -11,13 +11,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiSend, fetchMe, requestAccountChange, type Contacts } from '../../lib/api';
 import { isValidContact, normalizeContact } from '../../lib/contact';
 import { Input } from '../../components/ui/input';
+import { PanelDialog } from '../../components/ui/panel-dialog';
 import { useApp } from '../../lib/store';
 
 const CONTACT_LABEL: Record<ContactKind, string> = { email: 'Имейл', phone: 'Телефон' };
-
-// Затъмнение и размазване на фона зад формата (backdrop-filter се показва в браузъра).
-const backdropStyle = { backgroundColor: 'rgba(11, 15, 19, 0.35)', backdropFilter: 'blur(6px)' } as ViewStyle;
-const fillStyle = { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0 };
 
 // Заявка за смяна: отляво е стойността, отдясно е текстът и стрелката.
 function RequestLink() {
@@ -190,46 +187,42 @@ export default function ProfileScreen() {
       </Card>
 
 
-      <Modal visible={requestKind !== null} transparent animationType="fade" onRequestClose={closeRequest}>
-        <View style={backdropStyle} className="flex-1 items-center justify-center px-4">
-          <Pressable accessibilityRole="button" accessibilityLabel="Затвори" onPress={closeRequest} style={fillStyle} />
-        <Card className="w-full max-w-md gap-3">
-          <Text className="text-base font-semibold text-brand-ink">
-            {requestKind === 'password' ? 'Забравена парола' : 'Промяна на имейл'}
-          </Text>
-          {requestKind === 'email' ? (
-            <Input
-              accessibilityLabel="Нов имейл"
-              placeholder="Нов имейл"
-              keyboardType="email-address"
-              autoCapitalize="none"
-              value={requestedEmail}
-              onChangeText={setRequestedEmail}
-            />
-          ) : null}
+      <PanelDialog
+        open={requestKind !== null}
+        title={requestKind === 'password' ? 'Забравена парола' : 'Промяна на имейл'}
+        onClose={closeRequest}
+      >
+        {requestKind === 'email' ? (
           <Input
-            accessibilityLabel="Причина"
-            placeholder={requestKind === 'password' ? 'Как загубихте паролата? (поне 10 знака)' : 'Защо искате промяна? (поне 10 знака)'}
-            value={reason}
-            onChangeText={setReason}
+            accessibilityLabel="Нов имейл"
+            placeholder="Нов имейл"
+            keyboardType="email-address"
+            autoCapitalize="none"
+            value={requestedEmail}
+            onChangeText={setRequestedEmail}
+          />
+        ) : null}
+        <Input
+          accessibilityLabel="Причина"
+          placeholder={requestKind === 'password' ? 'Как загубихте паролата? (поне 10 знака)' : 'Защо искате промяна? (поне 10 знака)'}
+          value={reason}
+          onChangeText={setReason}
+          multiline
+        />
+        {requestKind === 'password' ? (
+          <Input
+            accessibilityLabel="Последна парола, която помните"
+            placeholder="Последната парола, която помните: опишете я (дължина, символи), без да я изписвате цялата"
+            value={hint}
+            onChangeText={setHint}
             multiline
           />
-          {requestKind === 'password' ? (
-            <Input
-              accessibilityLabel="Последна парола, която помните"
-              placeholder="Последната парола, която помните: опишете я (дължина, символи), без да я изписвате цялата"
-              value={hint}
-              onChangeText={setHint}
-              multiline
-            />
-          ) : null}
-          <View className="flex-row gap-2">
-            <Button title="Отказ" variant="ghost" disabled={busy} onPress={closeRequest} className="px-5" />
-            <Button title={busy ? 'Изпращане…' : 'Изпрати заявката'} disabled={busy || !canSubmit} onPress={submitRequest} className="flex-1" />
-          </View>
-        </Card>
+        ) : null}
+        <View className="flex-row gap-2">
+          <Button title="Отказ" variant="ghost" disabled={busy} onPress={closeRequest} className="px-5" />
+          <Button title={busy ? 'Изпращане…' : 'Изпрати заявката'} disabled={busy || !canSubmit} onPress={submitRequest} className="flex-1" />
         </View>
-      </Modal>
+      </PanelDialog>
       {error ? <Text accessibilityRole="alert" className="text-sm text-red-700">{error}</Text> : null}
       {message ? <Text accessibilityLiveRegion="polite" className="text-sm text-brand-green">{message}</Text> : null}
       <Button

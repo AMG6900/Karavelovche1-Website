@@ -1,42 +1,35 @@
-import { Pressable, Text, type PressableProps } from 'react-native';
-import { clsx } from 'clsx';
+import { Pressable, Text } from 'react-native';
+import { cn } from '../../lib/utils';
+import type { ButtonProps } from './types';
 
-type Variant = 'default' | 'outline' | 'ghost';
-
-// Бутоните са с напълно закръглени краища (pill), както в полетата за търсене.
-const container: Record<Variant, string> = {
-  default: 'bg-brand-green active:opacity-90',
-  outline: 'border border-brand-green bg-white active:bg-brand-mint',
-  ghost: 'bg-brand-field active:bg-brand-border',
+const variants = {
+  default: 'bg-primary active:opacity-90',
+  outline: 'border border-input bg-white active:bg-accent',
+  ghost: 'active:bg-accent',
 };
 
-const label: Record<Variant, string> = {
-  default: 'text-white',
-  outline: 'text-brand-green',
-  ghost: 'text-brand-ink',
-};
-
-type Props = PressableProps & {
-  title: string;
-  variant?: Variant;
-  disabled?: boolean;
-};
-
-export function Button({ title, variant = 'default', disabled, className, ...rest }: Props) {
+export function Button({
+  title, onPress, variant = 'default', size = 'default', disabled, className,
+  accessibilityLabel, pressed,
+}: ButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled }}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled, selected: pressed }}
+      onPress={onPress}
       disabled={disabled}
-      className={clsx(
-        'h-12 items-center justify-center rounded-full px-6',
-        container[variant],
-        disabled && 'opacity-50',
+      className={cn(
+        'min-w-0 items-center justify-center rounded-lg',
+        size === 'sm' ? 'min-h-9 px-3 py-1.5' : 'min-h-12 px-4 py-2.5',
+        variants[variant],
+        disabled && 'opacity-60',
         className,
       )}
-      {...rest}
     >
-      <Text className={clsx('text-base font-semibold', label[variant])}>{title}</Text>
+      <Text className={cn('text-center text-sm font-semibold', variant === 'default' ? 'text-white' : 'text-brand-ink')}>
+        {title}
+      </Text>
     </Pressable>
   );
 }

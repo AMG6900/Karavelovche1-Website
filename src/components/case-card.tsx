@@ -29,7 +29,7 @@ export function CaseCard({ item }: { item: AdminCase }) {
           const done = i + 1 <= item.step;
           return (
             <View key={label} className="flex-1 gap-1.5">
-              <View className={done ? 'h-1.5 rounded-full bg-brand-mint' : 'h-1.5 rounded-full bg-brand-border'} />
+              <View className={done ? 'h-1.5 rounded-full bg-brand-field' : 'h-1.5 rounded-full bg-brand-border'} />
               <Text className={done ? 'text-xs font-medium text-brand-green' : 'text-xs text-brand-slate'}>
                 {label}
               </Text>

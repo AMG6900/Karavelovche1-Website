@@ -45,7 +45,7 @@ export function ContactField({ kind, onChange }: { kind: ContactKind; onChange: 
           accessibilityLabel="Държава и телефонен код"
           accessibilityState={{ expanded: menuOpen }}
           onPress={() => setMenuOpen((v) => !v)}
-          className="h-12 flex-row items-center gap-1.5 rounded-full bg-brand-field px-4"
+          className="h-12 flex-row items-center gap-1.5 rounded-lg border border-input bg-white px-4"
         >
           <Text className="text-lg">{flagOf(country.code)}</Text>
           <Text className="text-base text-brand-ink">+{country.dial}</Text>

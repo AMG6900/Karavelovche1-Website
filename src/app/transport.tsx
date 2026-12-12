@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, AppState, Linking, Platform, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
+import { Input } from '../components/ui/input';
 import { Page } from '../components/page';
 import { ScreenHeader } from '../components/screen-header';
 import { Chip } from '../components/chip';
@@ -167,11 +168,18 @@ export default function TransportScreen() {
         </ScrollView>
       </View> : null}
 
-      <View className="flex-row items-center gap-2 rounded-full bg-brand-field px-4">
-        <Ionicons name="search" size={18} color="#6B7280" />
-        <TextInput accessibilityLabel="Търсене на спирка" placeholder="Търси спирка по име или код" value={query}
-          onChangeText={setQuery} className="h-12 flex-1 text-base text-brand-ink" />
-        {query ? <Pressable accessibilityRole="button" accessibilityLabel="Изчисти търсенето" onPress={() => setQuery('')}><Ionicons name="close" size={20} /></Pressable> : null}
+      <View className="relative">
+        <Input accessibilityLabel="Търсене на спирка" placeholder="Търси спирка по име или код" value={query}
+          onChangeText={setQuery} className="w-full pl-10 pr-12" />
+        <View className="pointer-events-none absolute bottom-0 left-3.5 top-0 justify-center">
+          <Ionicons name="search" size={18} color="#4C6257" />
+        </View>
+        {query ? (
+          <Pressable accessibilityRole="button" accessibilityLabel="Изчисти търсенето" onPress={() => setQuery('')}
+            className="absolute bottom-1 right-1 top-1 w-10 items-center justify-center rounded-lg web:hover:bg-brand-field">
+            <Ionicons name="close" size={20} color="#4C6257" />
+          </Pressable>
+        ) : null}
       </View>
       {query.trim() ? <Card className="gap-1 p-2">
         {foundStops.length ? foundStops.map(stop => <Pressable key={stop.id} accessibilityRole="button"
@@ -193,9 +201,9 @@ export default function TransportScreen() {
       {error ? <Card className="gap-3"><Text accessibilityRole="alert">{error}</Text><Button title="Опитай отново" variant="outline" onPress={() => setRetry(value => value + 1)} /></Card> : null}
       {network && !network.stops.length ? <Card><Text>Източникът още не предоставя спирки за този град.</Text></Card> : null}
       {feed?.status === 'no-data' ? <Text className="text-sm text-brand-slate">Източникът не подава активни позиции в момента. Спирките и разписанията остават достъпни.</Text> : null}
-      <View className="overflow-hidden rounded-3xl border border-brand-border bg-white" style={{ height: width >= 900 ? 600 : 460 }}>
-        {network && center ? <TransitMap key={network.city} cityId={network.city} center={center} stops={stops} vehicles={vehicles}
-          focusKey={`${cityId}:${lineId ?? 'all'}`} fitStops={!!lineId} selectedStopId={stopId} selectedVehicleId={vehicleId}
+      <View className="overflow-hidden rounded-xl border border-brand-border bg-white" style={{ height: width >= 900 ? 600 : 460 }}>
+        {network && center ? <TransitMap key={network.city} center={center} stops={stops} vehicles={vehicles}
+          selectedStopId={stopId}
           onSelectStop={selectStop} onSelectVehicle={vehicle => { setVehicleId(vehicle.id); setStopId(null); }} /> :
           <View className="flex-1 items-center justify-center gap-3">
             {!error ? <ActivityIndicator color="#008A47" /> : null}
