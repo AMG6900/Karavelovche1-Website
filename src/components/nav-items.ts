@@ -10,6 +10,7 @@ export type NavigationLayoutProps = {
 };
 
 export const MAIN_NAV: NavItem[] = [
+  { label: 'Моят Град', path: '/my-city', icon: 'location-outline' },
   { label: 'Услуги', path: '/services', icon: 'grid-outline' },
   { label: 'Документи', path: '/docs', icon: 'folder-open-outline' },
   { label: 'Лента', path: '/feed', icon: 'newspaper-outline' },
